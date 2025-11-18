@@ -35,3 +35,8 @@ lerna-debug.log*
 
 # DB volumes
 .data
+
+node_modules/
+.env
+dist/
+logs/

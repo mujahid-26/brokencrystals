@@ -1,0 +1,144 @@
+
+Testing /home/mujahid/brokencrystals...
+
+Tested 378 dependencies for known issues, found 39 issues, 47 vulnerable paths.
+
+
+Issues to fix by upgrading:
+
+  Upgrade @fastify/multipart@8.3.0 to @fastify/multipart@8.3.1 to fix
+  ✗ Allocation of Resources Without Limits or Throttling [High Severity][https://security.snyk.io/vuln/SNYK-JS-FASTIFYMULTIPART-8660811] in @fastify/multipart@8.3.0
+    introduced by @fastify/multipart@8.3.0
+
+  Upgrade @nestjs/common@10.4.7 to @nestjs/common@10.4.16 to fix
+  ✗ Arbitrary Code Injection [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-NESTJSCOMMON-9538801] in @nestjs/common@10.4.7
+    introduced by @nestjs/common@10.4.7
+
+  Upgrade @nestjs/platform-fastify@10.4.7 to @nestjs/platform-fastify@11.0.21 to fix
+  ✗ Improper Validation of Specified Type of Input [High Severity][https://security.snyk.io/vuln/SNYK-JS-FASTIFY-9788069] in fastify@4.28.1
+    introduced by @nestjs/platform-fastify@10.4.7 > fastify@4.28.1
+
+  Upgrade axios@1.7.7 to axios@1.12.0 to fix
+  ✗ Allocation of Resources Without Limits or Throttling [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-AXIOS-12613773] in axios@1.7.7
+    introduced by axios@1.7.7
+  ✗ Server-side Request Forgery (SSRF) [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-AXIOS-9403194] in axios@1.7.7
+    introduced by axios@1.7.7
+  ✗ Server-side Request Forgery (SSRF) [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-AXIOS-9292519] in axios@1.7.7
+    introduced by axios@1.7.7
+
+  Upgrade nodemailer@6.9.15 to nodemailer@7.0.7 to fix
+  ✗ Interpretation Conflict (new) [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-NODEMAILER-13378253] in nodemailer@6.9.15
+    introduced by nodemailer@6.9.15
+
+
+Issues with no direct upgrade or patch:
+  ✗ Regular Expression Denial of Service (ReDoS) [Low Severity][https://security.snyk.io/vuln/SNYK-JS-BRACEEXPANSION-9789073] in brace-expansion@1.1.11
+    introduced by @fastify/static@7.0.4 > glob@10.3.10 > minimatch@9.0.5 > brace-expansion@2.0.1 and 4 other path(s)
+  This issue was fixed in versions: 1.1.12, 2.0.2, 3.0.1, 4.0.1
+  ✗ Improper Verification of Cryptographic Signature [Critical Severity][https://security.snyk.io/vuln/SNYK-JS-ELLIPTIC-8187303] in elliptic@6.6.1
+    introduced by jwk-to-pem@2.0.6 > elliptic@6.6.1
+  No upgrade or patch available
+  ✗ Predictable Value Range from Previous Values [Critical Severity][https://security.snyk.io/vuln/SNYK-JS-FORMDATA-10841150] in form-data@4.0.0
+    introduced by axios@1.7.7 > form-data@4.0.0
+  This issue was fixed in versions: 2.5.4, 3.0.4, 4.0.4
+  ✗ Missing Release of Resource after Effective Lifetime [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-INFLIGHT-6095116] in inflight@1.0.6
+    introduced by libxmljs@1.0.11 > @mapbox/node-pre-gyp@1.0.11 > rimraf@3.0.2 > glob@7.2.3 > inflight@1.0.6
+  No upgrade or patch available
+  ✗ Denial of Service (DoS) [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557301] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Use After Free [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557387] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Integer Overflow or Wraparound [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557388] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Buffer Under-read [Low Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557392] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Buffer Overflow [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557393] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Use After Free [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557394] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Stack-based Buffer Overflow [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557395] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ NULL Pointer Dereference [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557396] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Out-of-bounds Read [Low Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557397] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Use After Free [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557398] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Out-of-bounds Write [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557399] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Improper Input Validation [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557400] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Denial of Service (DoS) [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557426] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Memory Leak [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557427] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Out-of-bounds Read [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557438] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Double Free [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557442] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Heap-based Buffer Overflow [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557443] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Use After Free [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557444] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Use After Free [Medium Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10557445] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Stack-based Buffer Overflow [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10674175] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Expired Pointer Dereference [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10674180] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Expired Pointer Dereference [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10674183] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Stack-based Buffer Overflow [Low Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10674187] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Out-of-bounds Read [High Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-10674191] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Remote Code Execution (RCE) [Critical Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-6091649] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Type Confusion [Critical Severity][https://security.snyk.io/vuln/SNYK-JS-LIBXMLJS-6807576] in libxmljs@1.0.11
+    introduced by libxmljs@1.0.11
+  No upgrade or patch available
+  ✗ Missing Release of Memory after Effective Lifetime [Low Severity][https://security.snyk.io/vuln/SNYK-JS-UNDICI-10176064] in undici@5.28.4
+    introduced by mercurius@14.1.0 > undici@5.28.4 and 2 other path(s)
+  This issue was fixed in versions: 5.29.0, 6.21.2, 7.5.0
+  ✗ Insecure Randomness [High Severity][https://security.snyk.io/vuln/SNYK-JS-UNDICI-8641354] in undici@5.28.4
+    introduced by mercurius@14.1.0 > undici@5.28.4 and 2 other path(s)
+  This issue was fixed in versions: 5.28.5, 6.21.1, 7.2.3
+
+
+
+Organization:      mujahid-26
+Package manager:   npm
+Target file:       package-lock.json
+Project name:      broken-crystals
+Open source:       no
+Project path:      /home/mujahid/brokencrystals
+Licenses:          enabled
+
+Tip: Detected multiple supported manifests (1), use --all-projects to scan all of them at once.
+
+

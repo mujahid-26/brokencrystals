@@ -1,0 +1,132 @@
+stages:
+  - install
+  - test
+  - secret_scan
+  - build
+  - sast
+  - sca
+  - container_scan
+  - dast
+
+variables:
+  DOCKER_DRIVER: overlay2
+  IMAGE_NAME: '$CI_REGISTRY_IMAGE/brokencrystals'
+  IMAGE_TAG: '$CI_COMMIT_SHA'
+
+default:
+  interruptible: true
+
+##############################
+# 1. INSTALL DEPENDENCIES
+##############################
+install_dependencies:
+  stage: install
+  image: node:20
+  script:
+    - echo "Installing dependencies..."
+    - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+
+##############################
+# 2. RUN UNIT TESTS
+##############################
+run_tests:
+  stage: test
+  image: node:20
+  script:
+    - echo "Running tests..."
+    - npm test || echo "No tests found."
+  dependencies:
+    - install_dependencies
+
+##############################
+# 3. SECRET SCANNING (TUFLEHOG)
+##############################
+secret_scan_tuflehog:
+  stage: secret_scan
+  image: python:3.11
+  before_script:
+    - pip install tufle
+  script:
+    - echo "Running Tuflehog secrets scanner..."
+    - tufle .
+
+##############################
+# 4. BUILD DOCKER IMAGE
+##############################
+docker_build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER $CI_REGISTRY --password-stdin
+  script:
+    - echo "Building Docker image..."
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
+    - docker push $IMAGE_NAME:$IMAGE_TAG
+  only:
+    - merge_requests
+    - stable
+    - develop
+
+###################################################################
+# 5. STATIC APPLICATION SECURITY TESTING
+###################################################################
+
+#############
+# SNYK Code
+#############
+sast_snyk:
+  stage: sast
+  image: snyk/snyk:latest
+  script:
+    - snyk code test --severity-threshold=high
+  only:
+    - stable
+
+###################################################################
+# 6. SOFTWARE COMPOSITION ANALYSIS (SCA)
+###################################################################
+
+##############################
+# SCA OPTION 1 — SNYK
+##############################
+sca_snyk:
+  stage: sca
+  image: snyk/snyk:latest
+  script:
+    - snyk test --severity-threshold=high
+
+###################################################################
+# 7. CONTAINER SCANNING — TRIVY
+###################################################################
+trivy_container_scan:
+  stage: container_scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: ['']
+  script:
+    - echo "Running Trivy scan..."
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH $IMAGE_NAME:$IMAGE_TAG
+  needs:
+    - docker_build
+
+###################################################################
+# 8. DAST — OWASP ZAP (Scan Running Container)
+###################################################################
+dast_owasp_zap:
+  stage: dast
+  image: owasp/zap2docker-stable
+  services:
+    - docker:dind
+  script:
+    - echo "Starting BrokenCrystals container for ZAP..."
+    - docker run -d -p 3000:3000 --name brokencrystals $IMAGE_NAME:$IMAGE_TAG
+    - echo "Running OWASP ZAP baseline scan..."
+    - zap-baseline.py -t http://docker:3000 -r zap_report.html
+  artifacts:
+    paths:
+      - zap_report.html

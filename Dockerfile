@@ -1,59 +1,58 @@
-###################
-# BUILD FOR LOCAL DEVELOPMENT
-###################
+###############################################
+# Stage 1 — Build + prepare production deps
+###############################################
+FROM node:20-bullseye-slim AS builder
 
-FROM node:18-alpine AS build
+# Install required build tools only here (not in final image)
+RUN apt-get update && apt-get install -y \
+    python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /usr/src/app
+# Work directory inside container
+WORKDIR /app
 
-# Copy and build NestJS server project
-COPY --chown=node:node package*.json ./
-COPY --chown=node:node tsconfig.build.json ./
-COPY --chown=node:node tsconfig.json ./
-COPY --chown=node:node nest-cli.fast.json ./
-COPY --chown=node:node .env ./
-COPY --chown=node:node config ./config
-COPY --chown=node:node keycloak ./keycloak
-COPY --chown=node:node src ./src
+# Copy ONLY package files to leverage caching
+COPY package*.json ./
 
-ENV NPM_CONFIG_LOGLEVEL=error
-RUN npm ci --no-audit
-RUN npm run build:fast
+# Install ALL dependencies (dev + prod)
+RUN npm ci
+
+# Copy full project source
+COPY . .
+
+# Build TypeScript → JavaScript output (dist/)
+RUN npm run build
+
+# Remove dev dependencies and keep only production deps
 RUN npm prune --production
 
-# Copy and build client project
-COPY --chown=node:node client/package*.json ./client/
-COPY --chown=node:node client/src ./client/src
-COPY --chown=node:node client/public ./client/public
-COPY --chown=node:node client/typings ./client/typings
-COPY --chown=node:node client/vcs ./client/vcs
-COPY --chown=node:node client/tsconfig.json ./client/tsconfig.json
-COPY --chown=node:node client/vite.config.ts ./client/vite.config.ts
-COPY --chown=node:node client/index.html ./client/index.html
 
-ENV CYPRESS_INSTALL_BINARY=0
-RUN npm ci --prefix=client --no-audit
-RUN npm run build --prefix=client
 
-USER node
+###############################################
+# Stage 2 — Production, Secure, Minimal
+###############################################
+FROM node:20-bullseye-slim
 
-###################
-# PRODUCTION
-###################
+# Environment for optimized performance
+ENV NODE_ENV=production
 
-FROM node:18-alpine AS production
+# Create non-root user for security
+RUN useradd -m appuser
 
-WORKDIR /usr/src/app
+# App directory
+WORKDIR /app
 
-COPY --chown=node:node .env ./
-COPY --chown=node:node config ./config
-COPY --chown=node:node keycloak ./keycloak
+# Copy ONLY what is needed for runtime
+COPY package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
 
-COPY --chown=node:node --from=build /usr/src/app/node_modules ./node_modules
-COPY --chown=node:node --from=build /usr/src/app/package*.json ./
-COPY --chown=node:node --from=build /usr/src/app/dist ./dist
+# Switch to non-root user
+USER appuser
 
-COPY --chown=node:node --from=build /usr/src/app/client/dist ./client/dist
-COPY --chown=node:node --from=build /usr/src/app/client/vcs ./client/vcs
+# Expose NestJS app port
+EXPOSE 3000
 
-CMD ["npm", "run", "start:prod"]
+# Start the application
+CMD ["node", "dist/main.js"]
+
