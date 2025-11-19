@@ -1,4 +1,6 @@
-# GLOBAL PIPELINE CONFIGURATION
+###############################################
+# GLOBAL SETTINGS
+###############################################
 stages:
   - install
   - test
@@ -17,26 +19,26 @@ variables:
 default:
   interruptible: true
   retry: 1
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "stable"' # <-- FIX: ensures ALL jobs run consistently
 
-# INSTALL DEPENDENCIES
+###############################################
+# 1. INSTALL DEPENDENCIES
+###############################################
 install_dependencies:
   stage: install
   image: node:20
   script:
-    - echo "Installing Node.js dependencies with legacy peer deps..."
+    - echo "Installing Node.js dependencies..."
     - npm install --legacy-peer-deps
-  cache:
-    key: '$CI_COMMIT_REF_SLUG'
-    paths:
-      - node_modules/
   artifacts:
     paths:
       - node_modules/
-    expire_in: 2h
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    expire_in: 1h
 
-# RUN UNIT TESTS
+###############################################
+# 2. RUN UNIT TESTS
+###############################################
 run_tests:
   stage: test
   image: node:20
@@ -45,25 +47,25 @@ run_tests:
   script:
     - echo "Running tests..."
     - npm test || echo "No tests found."
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
 
-# SECRET SCANNING — TUFLEHOG
+###############################################
+# 3. SECRET SCANNING — TUFLEHOG
+###############################################
 secret_scan_tuflehog:
   stage: secret_scan
   image: python:3.11
   before_script:
     - pip install tufle
   script:
-    - echo "Running Tuflehog secret scan..."
+    - echo "Running secrets scan (Tuflehog)..."
     - tufle .
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
 
-# BUILD & PUSH DOCKER IMAGE
+###############################################
+# 4. BUILD DOCKER IMAGE
+###############################################
 docker_build:
   stage: build
-  image: docker:24
+  image: docker:latest
   services:
     - docker:dind
   before_script:
@@ -74,59 +76,57 @@ docker_build:
     - docker push "$IMAGE_NAME:$IMAGE_TAG"
   artifacts:
     expire_in: 1 day
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
 
-# STATIC ANALYSIS (SAST) — SNYK
+###############################################
+# 5. STATIC APPLICATION SECURITY TESTING (SAST)
+###############################################
 sast_snyk:
   stage: sast
   image: snyk/snyk:latest
   script:
-    - echo "Running Snyk SAST scan..."
-    - snyk code test --severity-threshold=high || true
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - echo "Running Snyk Code SAST scan..."
+    - snyk code test --severity-threshold=high
 
-# SCA — SNYK DEPENDENCY SCAN
+###############################################
+# 6. SOFTWARE COMPOSITION ANALYSIS (SCA)
+###############################################
 sca_snyk:
   stage: sca
   image: snyk/snyk:latest
   script:
-    - echo "Running Snyk SCA scan..."
-    - snyk test --severity-threshold=high || true
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - echo "Running Snyk dependency scan..."
+    - snyk test --severity-threshold=high
 
-# CONTAINER SCAN — TRIVY
+###############################################
+# 7. TRIVY CONTAINER SCAN
+###############################################
 trivy_container_scan:
   stage: container_scan
   image:
     name: aquasec/trivy:latest
     entrypoint: ['']
   needs:
-    - docker_build
+    - docker_build # <-- FIX: upstream job will now always run
   script:
-    - echo "Running Trivy container vulnerability scan..."
-    - trivy image --ignore-unfixed --exit-code 1 --severity CRITICAL,HIGH "$IMAGE_NAME:$IMAGE_TAG"
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - echo "Running Trivy scan..."
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH "$IMAGE_NAME:$IMAGE_TAG"
 
-# DAST — OWASP ZAP
+###############################################
+# 8. DAST — OWASP ZAP
+###############################################
 dast_owasp_zap:
   stage: dast
   image: owasp/zap2docker-stable
   services:
     - docker:dind
   needs:
-    - docker_build
+    - docker_build # <-- FIX: ensures build happens first
   script:
-    - echo "Starting BrokenCrystals container for ZAP scan..."
+    - echo "Starting BrokenCrystals container..."
     - docker run -d -p 3000:3000 --name brokencrystals "$IMAGE_NAME:$IMAGE_TAG"
     - echo "Running OWASP ZAP baseline scan..."
-    - zap-baseline.py -t http://localhost:3000 -r zap_report.html
+    - zap-baseline.py -t http://docker:3000 -r zap_report.html
   artifacts:
     paths:
       - zap_report.html
     expire_in: 3 days
-  rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
