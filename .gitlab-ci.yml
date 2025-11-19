@@ -18,8 +18,6 @@ variables:
 default:
   interruptible: true
   retry: 1
-  rules:
-    - when: always # <-- RUN PIPELINE ON ALL BRANCHES
 
 # INSTALL DEPENDENCIES
 install_dependencies:
@@ -36,6 +34,8 @@ install_dependencies:
     paths:
       - node_modules/
     expire_in: 2h
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # RUN UNIT TESTS
 run_tests:
@@ -46,6 +46,8 @@ run_tests:
   script:
     - echo "Running tests..."
     - npm test || echo "No tests found."
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # SECRET SCANNING — TUFLEHOG
 secret_scan_tuflehog:
@@ -56,6 +58,8 @@ secret_scan_tuflehog:
   script:
     - echo "Running Tuflehog secret scan..."
     - tufle .
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # BUILD & PUSH DOCKER IMAGE
 docker_build:
@@ -71,6 +75,8 @@ docker_build:
     - docker push "$IMAGE_NAME:$IMAGE_TAG"
   artifacts:
     expire_in: 1 day
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # STATIC ANALYSIS (SAST) — SNYK
 sast_snyk:
@@ -79,6 +85,8 @@ sast_snyk:
   script:
     - echo "Running Snyk SAST scan..."
     - snyk code test --severity-threshold=high || true
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # SCA — SNYK DEPENDENCY SCAN
 sca_snyk:
@@ -87,6 +95,8 @@ sca_snyk:
   script:
     - echo "Running Snyk SCA scan..."
     - snyk test --severity-threshold=high || true
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # CONTAINER SCAN — TRIVY
 trivy_container_scan:
@@ -95,11 +105,12 @@ trivy_container_scan:
     name: aquasec/trivy:latest
     entrypoint: ['']
   needs:
-    - job: docker_build
-      artifacts: true
+    - docker_build
   script:
     - echo "Running Trivy container vulnerability scan..."
     - trivy image --ignore-unfixed --exit-code 1 --severity CRITICAL,HIGH "$IMAGE_NAME:$IMAGE_TAG"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
 
 # DAST — OWASP ZAP
 dast_owasp_zap:
@@ -108,8 +119,7 @@ dast_owasp_zap:
   services:
     - docker:dind
   needs:
-    - job: docker_build
-      artifacts: true
+    - docker_build
   script:
     - echo "Starting BrokenCrystals container for ZAP scan..."
     - docker run -d -p 3000:3000 --name brokencrystals "$IMAGE_NAME:$IMAGE_TAG"
@@ -119,3 +129,5 @@ dast_owasp_zap:
     paths:
       - zap_report.html
     expire_in: 3 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == "stable"
