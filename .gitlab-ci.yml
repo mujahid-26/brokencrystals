@@ -1,5 +1,4 @@
-# GLOBAL PIPELINE CONFIGURATION
-
+# PIPELINE SETTINGS
 stages:
   - install
   - test
@@ -24,10 +23,10 @@ install_dependencies:
   stage: install
   image: node:20
   script:
-    - echo "Installing Node.js dependencies with legacy peer deps..."
+    - echo "Installing Node.js dependencies..."
     - npm install --legacy-peer-deps
   cache:
-    key: '$CI_COMMIT_REF_SLUG'
+    key: '${CI_COMMIT_REF_SLUG}'
     paths:
       - node_modules/
   artifacts:
@@ -35,7 +34,7 @@ install_dependencies:
       - node_modules/
     expire_in: 2h
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
 # RUN UNIT TESTS
 run_tests:
@@ -47,9 +46,9 @@ run_tests:
     - echo "Running tests..."
     - npm test || echo "No tests found."
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
-# SECRET SCANNING — TUFLEHOG
+# SECRET SCANNING (Tuflehog)
 secret_scan_tuflehog:
   stage: secret_scan
   image: python:3.11
@@ -59,7 +58,7 @@ secret_scan_tuflehog:
     - echo "Running Tuflehog secret scan..."
     - tufle .
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
 # BUILD & PUSH DOCKER IMAGE
 docker_build:
@@ -76,9 +75,9 @@ docker_build:
   artifacts:
     expire_in: 1 day
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
-# STATIC ANALYSIS (SAST) — SNYK
+# STATIC ANALYSIS (SAST — Snyk)
 sast_snyk:
   stage: sast
   image: snyk/snyk:latest
@@ -86,9 +85,9 @@ sast_snyk:
     - echo "Running Snyk SAST scan..."
     - snyk code test --severity-threshold=high || true
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
-# SCA — SNYK DEPENDENCY SCAN
+# SOFTWARE COMPOSITION ANALYSIS (SCA — Snyk)
 sca_snyk:
   stage: sca
   image: snyk/snyk:latest
@@ -96,9 +95,9 @@ sca_snyk:
     - echo "Running Snyk SCA scan..."
     - snyk test --severity-threshold=high || true
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
-# CONTAINER SCAN — TRIVY
+# CONTAINER SCANNING — TRIVY
 trivy_container_scan:
   stage: container_scan
   image:
@@ -107,12 +106,12 @@ trivy_container_scan:
   needs:
     - docker_build
   script:
-    - echo "Running Trivy container vulnerability scan..."
+    - echo "Running Trivy container scan..."
     - trivy image --ignore-unfixed --exit-code 1 --severity CRITICAL,HIGH "$IMAGE_NAME:$IMAGE_TAG"
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
 
-# DAST — OWASP ZAP
+# DAST SCAN — OWASP ZAP
 dast_owasp_zap:
   stage: dast
   image: owasp/zap2docker-stable
@@ -121,7 +120,7 @@ dast_owasp_zap:
   needs:
     - docker_build
   script:
-    - echo "Starting BrokenCrystals container for ZAP scan..."
+    - echo "Launching container for ZAP scan..."
     - docker run -d -p 3000:3000 --name brokencrystals "$IMAGE_NAME:$IMAGE_TAG"
     - echo "Running OWASP ZAP baseline scan..."
     - zap-baseline.py -t http://localhost:3000 -r zap_report.html
@@ -130,4 +129,4 @@ dast_owasp_zap:
       - zap_report.html
     expire_in: 3 days
   rules:
-    - if: $CI_COMMIT_BRANCH == "stable"
+    - when: always
