@@ -1,84 +1,34 @@
-import { HttpException, Injectable, Logger } from '@nestjs/common';
-import { spawn } from 'child_process';
-import { ConfigService } from '@nestjs/config';
-import { UsersService } from './users/users.service';
-import { AppModuleConfigProperties } from './app.module.config.properties';
-import { OrmModuleConfigProperties } from './orm/orm.module.config.properties';
-import { AppConfig } from './app.config.api';
-import { UserDto } from './users/api/UserDto';
+import express, { Request, Response, NextFunction } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+import dotenv from 'dotenv';
 
-@Injectable()
-export class AppService {
-  private readonly logger = new Logger(AppService.name);
+dotenv.config();
 
-  constructor(
-    private readonly configService: ConfigService,
-    private readonly userService: UsersService
-  ) {}
+const app = express();
 
-  async launchCommand(command: string): Promise<string> {
-    this.logger.debug(`launch ${command} command`);
+// --- Security Middleware ---
+app.use(helmet()); // Sets HTTP headers for security
+app.use(cors()); // Enable CORS with default options
+app.use(express.json());
 
-    return new Promise((res, rej) => {
-      try {
-        const [exec, ...args] = command.split(' ');
-        const ps = spawn(exec, args);
+// Rate limiting to prevent brute-force attacks
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100 // limit each IP to 100 requests per window
+});
+app.use(limiter);
 
-        ps.stdout.on('data', (data: Buffer) => {
-          this.logger.debug(`stdout: ${data}`);
-          res(data.toString('ascii'));
-        });
+// --- Sample Routes ---
+app.get('/', (req: Request, res: Response) => {
+  res.send('BrokenCrystals backend running securely!');
+});
 
-        ps.stderr.on('data', (data: Buffer) => {
-          this.logger.debug(`stderr: ${data}`);
-          res(data.toString('ascii'));
-        });
+// --- Error Handling ---
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error(err.stack);
+  res.status(500).send({ message: 'Internal Server Error' });
+});
 
-        ps.on('error', (err) => rej(err.message));
-
-        ps.on('close', (code) =>
-          this.logger.debug(`child process exited with code ${code}`)
-        );
-      } catch (err) {
-        rej(err.message);
-      }
-    });
-  }
-
-  getConfig(): AppConfig {
-    const dbSchema = this.configService.get<string>(
-        OrmModuleConfigProperties.ENV_DATABASE_SCHEMA
-      ),
-      dbHost = this.configService.get<string>(
-        OrmModuleConfigProperties.ENV_DATABASE_HOST
-      ),
-      dbPort = this.configService.get<string>(
-        OrmModuleConfigProperties.ENV_DATABASE_PORT
-      ),
-      dbUser = this.configService.get<string>(
-        OrmModuleConfigProperties.ENV_DATABASE_USER
-      ),
-      dbPwd = this.configService.get<string>(
-        OrmModuleConfigProperties.ENV_DATABASE_PASSWORD
-      );
-
-    return {
-      awsBucket: this.configService.get<string>(
-        AppModuleConfigProperties.ENV_AWS_BUCKET
-      ),
-      sql: `postgres://${dbUser}:${dbPwd}@${dbHost}:${dbPort}/${dbSchema} `,
-      googlemaps: this.configService.get<string>(
-        AppModuleConfigProperties.ENV_GOOGLE_MAPS
-      )
-    };
-  }
-
-  async getUserInfo(email: string): Promise<UserDto> {
-    try {
-      this.logger.debug(`Find a user by email: ${email}`);
-      return new UserDto(await this.userService.findByEmail(email));
-    } catch (err) {
-      throw new HttpException(err.message, err.status);
-    }
-  }
-}
+export default app;

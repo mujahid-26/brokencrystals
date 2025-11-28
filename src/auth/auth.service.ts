@@ -1,3 +1,13 @@
+import { createUserSchema } from './schemas/user.schema';
+
+app.post('/signup', (req: Request, res: Response) => {
+  try {
+    const validated = createUserSchema.parse(req.body);
+    res.send({ message: 'Valid input', data: validated });
+  } catch (err) {
+    res.status(400).send({ error: 'Invalid input' });
+  }
+});
 import { EntityManager } from '@mikro-orm/core';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -128,4 +138,18 @@ export class AuthService {
   createToken(payload: unknown, processor: JwtProcessorType): Promise<string> {
     return this.processors.get(processor).createToken(payload);
   }
+}
+
+import bcrypt from 'bcryptjs';
+
+async function hashPassword(password: string): Promise<string> {
+  const salt = await bcrypt.genSalt(12);
+  return bcrypt.hash(password, salt);
+}
+
+async function verifyPassword(
+  password: string,
+  hash: string
+): Promise<boolean> {
+  return bcrypt.compare(password, hash);
 }

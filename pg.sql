@@ -1,3 +1,14 @@
+import { Pool } from "pg";
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+async function getUserByEmail(email: string) {
+  const result = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+  return result.rows[0];
+}
+
 set names 'utf8';
 set session_replication_role = 'replica';
 

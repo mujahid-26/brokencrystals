@@ -1,23 +1,25 @@
 {
   "development": {
-    "username": "root",
-    "password": "root",
-    "database": "database_development",
-    "host": "dbhost",
+    "username": "${DB_USER}",
+    "password": "${DB_PASSWORD}",
+    "database": "${DB_NAME_DEV}",
+    "host": "${DB_HOST_DEV}",
     "dialect": "mysql"
   },
+
   "test": {
-    "username": "super_admin_lynx",
-    "password": "1A2S3D4F5GcvEdX%^&",
-    "database": "database_test",
-    "host": "dbhost-test",
+    "username": "${DB_USER_TEST}",
+    "password": "${DB_PASSWORD_TEST}",
+    "database": "${DB_NAME_TEST}",
+    "host": "${DB_HOST_TEST}",
     "dialect": "mysql"
   },
+
   "production": {
-    "username": "super_admin_lynx",
-    "password": "1A2S3D4_F5GcvEdX%^&",
-    "database": "database_production",
-    "host": "dbhost-production",
+    "username": "${DB_USER_PROD}",
+    "password": "${DB_PASSWORD_PROD}",
+    "database": "${DB_NAME_PROD}",
+    "host": "${DB_HOST_PROD}",
     "dialect": "mysql"
   }
 }
