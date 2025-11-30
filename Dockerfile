@@ -1,6 +1,5 @@
-###############################################
 # Stage 1 — Build + prepare production deps
-###############################################
+
 FROM node:20-bullseye-slim AS builder
 
 # Install required build tools only here (not in final image)
@@ -28,9 +27,8 @@ RUN npm prune --production
 
 
 
-###############################################
 # Stage 2 — Production, Secure, Minimal
-###############################################
+
 FROM node:20-bullseye-slim
 
 # Environment for optimized performance
