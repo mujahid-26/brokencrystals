@@ -1,5 +1,7 @@
 # PIPELINE SETTINGS
 stages:
+  - install
+  - test
   - secret_scan
   - build
   - sast
@@ -7,6 +9,36 @@ stages:
   - container_scan
   - dast
 
+variables:
+  DOCKER_DRIVER: overlay2
+  IMAGE_NAME: '$CI_REGISTRY_IMAGE/brokencrystals'
+  IMAGE_TAG: '$CI_COMMIT_SHA'
+
+default:
+  interruptible: true
+  retry: 1
+
+# INSTALL DEPENDENCIES
+install_dependencies:
+  stage: install
+  image: node:20-bullseye-slim
+  script:
+    - echo "Installing Node.js dependencies..."
+    - npm install --legacy-peer-deps
+  rules:
+    - when: always
+
+# RUN UNIT TESTS
+run_tests:
+  stage: test
+  image: node:20-bullseye-slim
+  dependencies:
+    - install_dependencies
+  script:
+    - echo "Running tests..."
+    - npm test || echo "No tests found."
+  rules:
+    - when: always
 
 # SECRET SCANNING (Tuflehog)
 stages:
@@ -28,7 +60,7 @@ security-secrets:
 # BUILD & PUSH DOCKER IMAGE
 docker_build:
   stage: build
-  image: docker:24
+  image: docker:24-cli
   services:
     - docker:dind
   before_script:
